@@ -1,0 +1,56 @@
+# Console on the C3 native USB (UART0 would fight the backlight on GPIO21).
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
+
+# --- Target ---
+CONFIG_IDF_TARGET="esp32c3"
+# ESP32-C3 has no PSRAM, so there is nothing to switch off here.
+
+# --- Flash ---
+# The passport board carries 8 MB.  Both settings below used to be glued onto
+# the end of a "#" comment line, so they never applied: a freshly generated
+# sdkconfig silently fell back to the 2 MB default and the 6 MB "roms" data
+# partition became unaddressable.  Keep every option on its own line.
+CONFIG_ESPTOOLPY_FLASHSIZE_8MB=y
+CONFIG_ESPTOOLPY_HEADER_FLASHSIZE_UPDATE=n
+
+# nvs + phy_init + one factory app + the "roms" data partition (partitions.csv).
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+CONFIG_PARTITION_TABLE_FILENAME="partitions.csv"
+
+# --- Console ---
+# C3 native USB only (GPIO18/19); the secondary UART console stays off.
+CONFIG_ESP_CONSOLE_SECONDARY_NONE=y
+
+# --- LVGL ---
+CONFIG_LV_COLOR_DEPTH_16=y
+# 20 ms refresh period targets up to 50 FPS when draw + SPI fit the budget.
+CONFIG_LV_DEF_REFR_PERIOD=20
+CONFIG_LV_FONT_MONTSERRAT_14=y
+CONFIG_LV_FONT_MONTSERRAT_20=y
+CONFIG_LV_USE_QRCODE=y
+# LVGL 9 normally keeps its pool as a static array in .bss, which costs exactly
+# LV_MEM_SIZE_KILOBYTES of SRAM whether the UI needs it or not.  Routing widget
+# allocation through libc malloc instead drops .bss by ~64 KB and moves the pool
+# onto the heap (digimon round 116: .bss 51,384 -> 10,400 B, free heap 142 KB).
+# LV_MEM_SIZE then only matters as a hint; lv_mem_monitor() still reports the real
+# numbers.  MEM on the console shows both budgets.
+CONFIG_LV_USE_CLIB_MALLOC=y
+CONFIG_LV_MEM_SIZE_KILOBYTES=64
+
+# --- Compiler ---
+# Without this the app silently builds at -O0 (CONFIG_COMPILER_OPTIMIZATION_DEBUG
+# then wins) and the E0C6200 interpreter runs several times slower; SKIP TIME is
+# pure emulation so it crawls.  The previous sdkconfig had PERF set by hand, which
+# is why the trap stayed invisible until the file was deleted.
+CONFIG_COMPILER_OPTIMIZATION_PERF=y
+
+# --- FreeRTOS ---
+CONFIG_FREERTOS_HZ=1000
+
+# --- Bluetooth LE / NimBLE ---
+# The emulator uses neither BLE nor Wi-Fi; BT_ENABLED=n keeps the whole NimBLE
+# stack and its submodule tree out of the image.
+CONFIG_BT_ENABLED=n
+CONFIG_BT_NIMBLE_ENABLED=n
+CONFIG_ESP_WIFI_ENABLED=n

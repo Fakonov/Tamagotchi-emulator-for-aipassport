@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TAMA STUDIO · 拓麻歌子 Passport 工具</title>
+<style>
+:root{
+  --bg:#11140f; --panel:#191d16; --panel2:#20251c; --line:#2c3326;
+  --ink:#e8e6d8; --dim:#9aa38d; --accent:#d9e26a; --glas:#93a06b;
+  --ok:#8fd07a; --warn:#e3b872; --err:#e8806f; --run:#7fc4e8;
+  --mono:ui-monospace,"Cascadia Mono",Consolas,monospace;
+  --sans:system-ui,"Segoe UI","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;background:
+    radial-gradient(1200px 600px at 15% -10%, #1d2318 0%, transparent 60%),
+    radial-gradient(900px 500px at 90% 0%, #191f16 0%, transparent 55%),
+    var(--bg);
+  color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.5;
+}
+a{color:var(--accent)}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 18px 60px}
+
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:6px 2px 16px}
+.brand{display:flex;align-items:baseline;gap:10px}
+.brand h1{font-size:19px;margin:0;letter-spacing:.14em;font-weight:700}
+.brand .sub{color:var(--dim);font-size:12px;letter-spacing:.06em}
+.spacer{flex:1}
+.pill{
+  display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border-radius:999px;
+  border:1px solid var(--line);background:var(--panel);font-size:12.5px;color:var(--dim);
+}
+.pill .dot{width:8px;height:8px;border-radius:50%;background:#555;box-shadow:0 0 0 3px #ffffff08}
+.pill.on{color:var(--ok);border-color:#3a4a30}
+.pill.on .dot{background:var(--ok);box-shadow:0 0 8px #8fd07a88}
+.pill.busy .dot{background:var(--warn);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.25}}
+
+button{
+  font-family:inherit;font-size:13px;color:var(--ink);background:var(--panel2);
+  border:1px solid var(--line);border-radius:10px;padding:8px 13px;cursor:pointer;
+  transition:.12s background,.12s border-color,.12s transform;
+}
+button:hover:not(:disabled){background:#272d20;border-color:#3d4633}
+button:active:not(:disabled){transform:translateY(1px)}
+button:disabled{opacity:.38;cursor:not-allowed;filter:saturate(.25) brightness(.85)}
+button.primary{background:linear-gradient(180deg,#8f9a4a,#6f7a36);border-color:#7d883f;color:#0f1209;font-weight:600}
+button.primary:hover:not(:disabled){background:linear-gradient(180deg,#9ba758,#79843b)}
+button.danger{color:var(--err);border-color:#4a2f2b}
+button.danger:hover:not(:disabled){background:#2a1c19}
+button.tiny{padding:4px 9px;font-size:12px;border-radius:8px}
+
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:980px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 15px}
+.card h2{
+  font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);
+  margin:0 0 12px;font-weight:600;display:flex;align-items:center;gap:8px;
+}
+.card h2 .tag{margin-left:auto;font-size:11px;letter-spacing:0;color:#6f7a5f;text-transform:none}
+
+.slots{display:grid;gap:8px}
+.slot{
+  display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:10px;
+  padding:9px 11px;border:1px solid var(--line);border-radius:11px;background:#151a12;
+}
+.slot.active{border-color:#5c6a3a;background:#1b2115;box-shadow:inset 3px 0 0 var(--accent)}
+.slot.empty{opacity:.55}
+.slot .idx{font-family:var(--mono);color:var(--dim);font-size:13px;text-align:center}
+.slot .name{font-weight:600;letter-spacing:.03em}
+.slot .meta{color:var(--dim);font-size:12px;font-family:var(--mono)}
+.slot .acts{display:flex;gap:6px}
+
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13px}
+.kv dt{color:var(--dim)}
+.kv dd{margin:0;font-family:var(--mono)}
+
+.drop{
+  border:1.5px dashed #3a4432;border-radius:12px;padding:16px;text-align:center;color:var(--dim);
+  background:#141812;transition:.15s border-color,.15s background;cursor:pointer;
+}
+.drop:hover,.drop.hot{border-color:#6f7c4a;background:#181d14;color:var(--ink)}
+.drop b{color:var(--ink)}
+.drop .hint{font-size:12px;margin-top:6px}
+
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row.tight{gap:6px}
+label.sel{color:var(--dim);font-size:12.5px}
+select{
+  font-family:inherit;font-size:13px;background:var(--panel2);color:var(--ink);
+  border:1px solid var(--line);border-radius:9px;padding:7px 9px;
+}
+.note{color:var(--dim);font-size:12px;margin-top:8px}
+.mono{font-family:var(--mono)}
+.sep{height:1px;background:var(--line);margin:12px 0}
+
+#log{font-family:var(--mono);font-size:12px;max-height:220px;overflow:auto;
+  background:#0e1109;border:1px solid var(--line);border-radius:11px;padding:9px 11px}
+#log div{white-space:pre-wrap;word-break:break-all;padding:1px 0}
+#log .ts{color:#5c6650;margin-right:8px}
+#log .r{color:#7fa6c9}
+#log .s{color:var(--ok)}
+#log .w{color:var(--warn)}
+#log .e{color:var(--err)}
+#log .p{color:var(--accent)}
+
+#toast{
+  position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);opacity:0;pointer-events:none;
+  background:#242b1c;border:1px solid #4b5535;color:var(--ink);padding:10px 16px;border-radius:12px;
+  box-shadow:0 12px 30px #0008;transition:.2s;font-size:13px;max-width:min(680px,90vw);
+}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast.err{border-color:#5c332c;background:#251a17;color:#ffd9d2}
+
+canvas.glass{image-rendering:pixelated;width:320px;height:240px;border-radius:10px;border:1px solid var(--line);background:#000}
+.mini{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.badge{font-size:11px;padding:2px 7px;border-radius:6px;background:#26301f;color:var(--accent);border:1px solid #3b4630}
+.badge.grey{background:#1d2119;color:var(--dim);border-color:var(--line)}
+/* 自检结果默认不占版面（headless --dump-dom 照样能抓到文本）；
+ * 带 ?selftest=1 打开时加 .on，人也能直接看见 14 行断言。 */
+#selftest{display:none}
+#selftest.on{display:block;white-space:pre;font-family:var(--mono);font-size:12px;line-height:1.55;
+  margin:14px 0 0;padding:12px 14px;background:#141710;border:1px solid var(--line);
+  border-radius:8px;color:var(--dim);overflow:auto}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand">
+    <h1>TAMA STUDIO</h1>
+    <span class="sub">拓麻歌子 · AI Passport 本地工具</span>
+  </div>
+  <span class="spacer"></span>
+  <span class="pill" id="pill"><span class="dot"></span><span id="pillText">未连接</span></span>
+  <button class="primary" id="btnConnect">连接设备</button>
+  <button id="btnRefresh" disabled>刷新</button>
+</header>
+
+<div class="grid">
+  <section class="card">
+    <h2>ROM 槽 <span class="tag" id="romTag">—</span></h2>
+    <div class="slots" id="slots"></div>
+    <div class="sep"></div>
+    <div class="row">
+      <button id="btnBoot" disabled>启动所选槽</button>
+      <button class="danger" id="btnRomDel" disabled>删除所选 ROM</button>
+    </div>
+    <div class="note">4 个槽，每槽 32 KiB（P1/P2 用 12 KiB，ANGEL 用 16 KiB）。启动会先保存当前宠物的存档。</div>
+  </section>
+
+  <section class="card">
+    <h2>ROM 文件 <span class="tag">上传 / 下载</span></h2>
+    <div class="drop" id="romDrop">
+      <b>点这里选 .bin，或把文件拖进来</b>
+      <div class="hint">P1 12288 B、P2 12288 B、ANGEL 16384 B，最大 16384 B</div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <label class="sel" for="romSlot">写入槽</label>
+      <select id="romSlot">
+        <option value="0">0</option><option value="1">1</option>
+        <option value="2">2</option><option value="3">3</option>
+        <option value="4">4</option><option value="5">5</option>
+        <option value="6">6</option><option value="7">7</option>
+      </select>
+      <button class="primary" id="btnRomUp" disabled>上传</button>
+      <span class="spacer"></span>
+      <button id="btnRomDown" disabled>把所选槽下载成 .bin</button>
+    </div>
+    <div class="note" id="romFileNote">还没选文件。</div>
+  </section>
+</div>
+
+<div class="grid" style="margin-top:14px">
+  <section class="card">
+    <h2>存档 <span class="tag" id="saveTag">当前槽</span></h2>
+    <div class="kv" id="saveKv">
+      <dt>槽位</dt><dd id="svSlot">—</dd>
+      <dt>ROM</dt><dd id="svRom">—</dd>
+      <dt>大小</dt><dd id="svSize">—</dd>
+      <dt>state CRC</dt><dd id="svCrc">—</dd>
+    </div>
+    <div class="sep"></div>
+    <div class="row">
+      <button class="primary" id="btnSaveOut" disabled>导出存档</button>
+      <button id="btnSaveIn" disabled>从文件导入</button>
+      <span class="spacer"></span>
+      <button class="danger tiny" id="btnSaveDel" disabled>删除存档</button>
+    </div>
+    <div class="note">导出会拿到 <span class="mono">SAVEBEGIN … SAVEEND</span> 原文（1324 B）。导入时就地把这份原文发回设备，设备自己校验 ROM CRC、state 大小和 state CRC。</div>
+  </section>
+
+  <section class="card">
+    <h2>宠物状态 <span class="tag" id="dataTag">—</span></h2>
+    <div class="kv">
+      <dt>当前 ROM</dt><dd id="dRom">—</dd>
+      <dt>游玩时间</dt><dd id="dPlay">—</dd>
+      <dt>阶段</dt><dd id="dStage">—</dd>
+      <dt>模式</dt><dd id="dMode">—</dd>
+      <dt>饱食</dt><dd id="dHunger">—</dd>
+      <dt>力量</dt><dd id="dStr">—</dd>
+      <dt>体重</dt><dd id="dWeight">—</dd>
+      <dt>伤病</dt><dd id="dHurt">—</dd>
+      <dt>胜负</dt><dd id="dWin">—</dd>
+      <dt>电量</dt><dd id="dBatt">—</dd>
+      <dt>运行时长</dt><dd id="dUp">—</dd>
+    </div>
+    <div class="sep"></div>
+    <div class="note mono" id="gateNote">GATE —</div>
+  </section>
+</div>
+
+<section class="card" style="margin-top:14px">
+  <h2>日志 <span class="tag"><button class="tiny" id="btnClearLog">清空</button></span></h2>
+  <div id="log"></div>
+</section>
+
+<div id="toast"></div>
+<div id="selftest"></div>
+</div>
+
+<script>
+"use strict";
+/* ============================================================================
+ * TAMA STUDIO — 单文件本地工具（Web Serial）
+ * 协议全部来自 firmware/tama-passport/main/digimon_app.c 的 console_poll()：
+ *   ROMINFO / ROMIN / ROMOUT / ROMDEL / ROMBOOT
+ *   SAVEOUT / SAVEIN / SAVEDEL / AGES / STATE / GATE / PET / RAM / SKIP
+ * 交互方式沿用 digimon 的 PC 工具：行缓冲 + 等待特定回执行，ROMIN 攒够 512
+ * 字符再写一次，SAVEIN 先等 IMPORTREADY 再发 SAVEBEGIN/hex/SAVEEND。
+ * ========================================================================== */
+
+/* 槽位数必须与固件 DG_ROM_SLOTS 一致（V1.1.0 起是 8）。写死会让 4 号以后的
+ * 槽在网页上直接消失、上传下拉也选不到 —— 不是布局问题，是数据源就少一半。 */
+const SLOTS = 8;
+const ROM_MAX = 16384;
+const LINE_BYTES = 32;          /* 固件一行 32 字节 hex，两边都按这个切 */
+const READY_MS = 12000;
+const RESULT_MS = 40000;
+
+/* 固件用 (CRC32, 长度) 认机型，上传时按同一张表给名字，槽列表才不会显示成
+ * "TAMAGOTCHIP"。表里四台模拟机型不再适配，但名字认得出来没有坏处。 */
+const KNOWN = {
+  "5c864cb1": "P1", "15647a14": "P1J", "9f97539e": "P2", "87bcb59f": "ANGEL",
+  "647ea772": "MORINO", "85e4bee9": "MOTHRA", "baae4199": "UMINO", "bbf6b4fe": "GENJINTCH",
+};
+
+const $ = (id) => document.getElementById(id);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/* ------------------------------------------------------------------ utils */
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1;
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+function crc32(u8) {
+  let c = 0xFFFFFFFF;
+  for (let i = 0; i < u8.length; i++) c = CRC_TABLE[(c ^ u8[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+function toHex(u8) {
+  let s = "";
+  for (let i = 0; i < u8.length; i++) s += u8[i].toString(16).padStart(2, "0");
+  return s;
+}
+/* 纯 hex 文本（可带换行/空白）→ Uint8Array；奇数长度或非 hex 返回 null */
+function fromHex(text) {
+  const clean = String(text).replace(/[^0-9a-fA-F]/g, "");
+  if (!clean.length || clean.length % 2) return null;
+  const out = new Uint8Array(clean.length / 2);
+  for (let i = 0; i < out.length; i++) out[i] = parseInt(clean.substr(i * 2, 2), 16);
+  return out;
+}
+function ts() {
+  const d = new Date(), p = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
+}
+function download(u8, name) {
+  const blob = new Blob([u8], { type: "application/octet-stream" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+}
+function downloadText(text, name) {
+  download(new TextEncoder().encode(text), name);
+}
+function fmtPlay(sec) {
+  sec = Math.max(0, Math.round(sec || 0));
+  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+  if (h >= 100) return h + "H+";
+  if (h) return `${h}H${String(m).padStart(2, "0")}M`;
+  if (m) return `${m}M${String(s).padStart(2, "0")}S`;
+  return s + "S";
+}
+
+/* ------------------------------------------------------------------ state */
+const state = {
+  port: null, writer: null, reader: null, connected: false, busy: false,
+  buf: "", rx: 0,
+  romSlots: [],
+  romCur: -1,
+  ages: {},
+  gate: null,
+  pet: {},
+  alive: 0,
+  romFile: null,
+  romFileName: "",
+  waitingReady: null,       /* SAVEIN 的 IMPORTREADY */
+  waitingResult: null,      /* SAVEIN 的 IMPORTOK/BAD */
+  waitRomReady: null,
+  waitRomResult: null,
+  romCollect: null,         /* ROMOUT 收集器 */
+  saveCollect: null,        /* SAVEOUT 收集器 */
+};
+
+/* -------------------------------------------------------------------- log */
+function log(text, level = "i") {
+  const box = $("log");
+  const row = document.createElement("div");
+  const t = document.createElement("span");
+  t.className = "ts";
+  t.textContent = new Date().toLocaleTimeString("zh-CN", { hour12: false });
+  const span = document.createElement("span");
+  span.className = level;
+  span.textContent = text;
+  row.append(t, span);
+  box.appendChild(row);
+  while (box.childElementCount > 500) box.removeChild(box.firstChild);
+  box.scrollTop = box.scrollHeight;
+}
+let toastTimer = 0;
+function toast(msg, isErr) {
+  const el = $("toast");
+  el.textContent = msg;
+  el.className = "show" + (isErr ? " err" : "");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.className = ""; }, 4200);
+}
+function setPill(kind, text) {
+  const p = $("pill");
+  p.className = "pill" + (kind ? " " + kind : "");
+  $("pillText").textContent = text;
+}
+/* 任何拼进 innerHTML 的外部字符串都要过这里：文件名来自磁盘（NTFS 允许
+ * 通过 \\?\ 路径造出带尖括号的名字），设备槽名虽然被固件限制成 0x20-0x7E，
+ * 但也没必要让它们有资格改页面结构。 */
+function esc(s) {
+  return String(s).replace(/[&<>"']/g,
+    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function busy(on) { state.busy = on; refreshButtons(); }
+
+/* ---------------------------------------------------------------- serial -- */
+async function connect() {
+  if (!("serial" in navigator)) {
+    toast("这个浏览器没有 Web Serial，用 Edge / Chrome 打开本文件", true);
+    return;
+  }
+  let port = null;
+  try {
+    port = await navigator.serial.requestPort();
+    /* 打开端口时不要碰 DTR/RTS：C3 的这两根线接 EN/IO0，电平不对会进下载模式 */
+    await port.open({ baudRate: 115200, bufferSize: 8192 });
+    state.port = port;
+    state.connected = true;
+    state.writer = port.writable.getWriter();
+    setPill("on", "已连接");
+    $("btnConnect").textContent = "断开";
+    log("串口已打开 115200 8N1", "s");
+    readLoop();
+    setTimeout(() => {
+      send("ROMINFO"); send("AGES"); send("STATE"); send("GATE"); send("BATT");
+    }, 400);
+    setTimeout(() => {
+      if (state.rx === 0) {
+        log("1.8 s 内没收到任何数据：设备可能没在跑 tama 固件，或串口被别的程序占着", "e");
+        toast("设备没回话：拔插一次 USB 再点连接", true);
+      }
+    }, 1800);
+    refreshButtons();
+  } catch (e) {
+    state.connected = false;
+    state.writer = null;
+    /* A port that was opened before the failure must be released here: the
+     * connect button goes through connect() again while state.port is still set,
+     * and the browser then refuses with "The port is already open" until the tab
+     * is closed. */
+    if (port) { try { await port.close(); } catch (e2) { /* already closed */ } }
+    if (state.port === port) state.port = null;
+    state.reader = null;
+    setPill("", "未连接");
+    $("btnConnect").textContent = "连接设备";
+    log("打开串口失败：" + e.message, "e");
+    toast("连不上：串口被别的程序占着（串口助手 / 刷机工具 / 另一个标签页）", true);
+  }
+}
+
+async function disconnect() {
+  const port = state.port;
+  if (!port) return;
+  /* 关端口前把 DTR/RTS 摆成"空闲"组合，否则 C3 会复位、当前宠物画面丢 */
+  if (state.connected) {
+    try {
+      await port.setSignals({ dataTerminalReady: true, requestToSend: false });
+      await sleep(150);
+    } catch (e) { /* 老版本 Chromium 没有 setSignals */ }
+  }
+  state.connected = false;
+  state.port = null;
+  setPill("", "未连接");
+  $("btnConnect").textContent = "连接设备";
+  /* Take the locks off the objects we already hold -- not off state.*, which the
+   * read loop's finally may have nulled in the meantime.  No Promise.race here:
+   * a timed-out close left the Web Serial lock held while the UI said "closed". */
+  const reader = state.reader;
+  const writer = state.writer;
+  state.reader = state.writer = null;
+  try { if (reader) await reader.cancel(); } catch (e) { /* already gone */ }
+  try { if (writer) writer.releaseLock(); } catch (e) { /* pending write */ }
+  try {
+    await port.close();
+    log("串口已关闭", "w");
+  } catch (e) {
+    log("串口关闭失败：" + e.message, "e");
+    try { port.forget(); } catch (e2) { /* older Chromium */ }
+    toast("串口没能正常关闭，拔插一次 USB 再连", true);
+  }
+  refreshButtons();
+}
+
+async function readLoop() {
+  const dec = new TextDecoder();
+  while (state.port && state.port.readable) {
+    state.reader = state.port.readable.getReader();
+    try {
+      for (;;) {
+        const { value, done } = await state.reader.read();
+        if (done) break;
+        state.buf += dec.decode(value, { stream: true });
+        let nl;
+        while ((nl = state.buf.indexOf("\n")) >= 0) {
+          const line = state.buf.slice(0, nl).replace(/\r$/, "");
+          state.buf = state.buf.slice(nl + 1);
+          onLine(line);
+        }
+      }
+    } catch (e) {
+      if (state.connected) log("读串口中断：" + e.message, "e");
+    } finally {
+      try { state.reader.releaseLock(); } catch (e) {}
+      state.reader = null;
+    }
+  }
+}
+
+async function sendRaw(text) {
+  if (!state.writer) throw new Error("串口未打开");
+  await state.writer.write(new TextEncoder().encode(text));
+}
+async function send(cmd) {
+  if (!state.connected) { toast("先连设备", true); return false; }
+  log("→ " + cmd, "r");
+  try { await sendRaw(cmd + "\n"); return true; }
+  catch (e) {
+    log("写串口失败：" + e.message, "e");
+    toast("发不出去：线松了或设备刚重启，拔插一次再连接", true);
+    return false;
+  }
+}
+
+function onLine(line) {
+  if (!line.trim()) return;
+  state.rx++;
+  if (!parse(line)) log(line, classify(line));
+}
+function classify(line) {
+  if (/BAD|TIMEOUT|FAIL|MISMATCH|error/i.test(line)) return "e";
+  if (/^(ROM|SAVE|IMPORT|SAVEBEGIN|SAVEEND)/.test(line)) return "p";
+  if (/saved|restored|IMPORTOK|ROMOK/.test(line)) return "s";
+  if (/^I \(\d+\)/.test(line)) return "i";
+  return "i";
+}
+
+/* --------------------------------------------------------------- protocol */
+function parse(line) {
+  let m;
+
+  /* 活体计数：固件每 5 s 打一行 alive frame=N（50 fps） */
+  if ((m = /alive frame=(\d+)/.exec(line))) {
+    state.alive = Math.round(+m[1] / 50);
+    $("dUp").textContent = state.alive >= 60
+      ? `${Math.floor(state.alive / 60)}m${state.alive % 60}s`
+      : `${state.alive}s`;
+    return true;
+  }
+
+  /* ROM 槽表 */
+  if (/^ROMSLOTS \d+/.test(line)) { state.romSlots = []; return true; }
+  if ((m = /^ROMSLOT (\d+) (\S+) (\d+) ([0-9a-fA-F]{8}) (\S+)/.exec(line))) {
+    state.romSlots[+m[1]] = {
+      slot: +m[1], name: m[2], len: +m[3], crc: parseInt(m[4], 16) >>> 0, valid: m[2] !== "-",
+      active: m[5] === "ACTIVE",
+    };
+    if (m[5] === "ACTIVE") state.romCur = +m[1];
+    renderSlots();
+    return true;
+  }
+  if ((m = /^ROMCUR (-?\d+) (\S+)/.exec(line))) {
+    state.romCur = +m[1];
+    $("dRom").textContent = +m[1] >= 0 ? `${m[2]}（槽 ${m[1]}）` : "无";
+    renderSlots(); renderSave();
+    return true;
+  }
+
+  /* ROM 上传 */
+  if (/^ROMREADY /.test(line)) { state.waitRomReady && state.waitRomReady(); state.waitRomReady = null; return true; }
+  if ((m = /^ROMOK (\d+) (\d+) ([0-9a-fA-F]{8})/.exec(line))) {
+    state.waitRomResult && state.waitRomResult("ok");
+    state.waitRomResult = null;
+    return true;
+  }
+  if ((m = /^ROMBAD ?(.*)$/.exec(line))) {
+    state.waitRomResult && state.waitRomResult("bad: " + (m[1] || "?"));
+    state.waitRomResult = null;
+    return true;
+  }
+  if ((m = /^ROMDELETED (\d+)/.exec(line))) { log(`槽 ${m[1]} 已删除`, "s"); return true; }
+
+  /* ROM 下载 */
+  if ((m = /^ROMBEGIN (\d+) (\d+) ([0-9a-fA-F]{8}) (\S+)/.exec(line))) {
+    state.romCollect = { slot: +m[1], len: +m[2], crc: parseInt(m[3], 16) >>> 0, name: m[4], chunks: [], got: 0 };
+    return true;
+  }
+  if (/^ROMEND/.test(line)) { finishRomRead(); return true; }
+  if ((m = /^ROMEMPTY ?(\d*)/.exec(line))) { log("这个槽是空的", "w"); toast("这个槽没有 ROM", true); return true; }
+
+  /* 存档导出 */
+  if ((m = /^SAVEBEGIN (\S+) (\d+)(?: ([0-9a-fA-F]{8}))?/.exec(line))) {
+    state.saveCollect = { name: m[1], len: +m[2], crc: m[3] ? (parseInt(m[3], 16) >>> 0) : null, chunks: [], got: 0 };
+    return true;
+  }
+  if (/^SAVEEND/.test(line)) { finishSaveExport(); return true; }
+  if ((m = /^SAVEEMPTY ?(\S*)/.exec(line))) {
+    log("这个槽还没有存档", "w");
+    $("svSize").textContent = "空";
+    state.saveCollect = null;
+    toast("当前槽没有存档", true);
+    return true;
+  }
+  if ((m = /^SAVEMISMATCH (.*)$/.exec(line))) {
+    log("设备拒绝导出：" + m[1] + "（存档不属于当前 ROM）", "e");
+    toast("存档不属于当前 ROM，换回那个 ROM 再导出", true);
+    return true;
+  }
+
+  /* 存档导入 */
+  if (/^IMPORTREADY /.test(line)) { state.waitingReady && state.waitingReady(); state.waitingReady = null; return true; }
+  if ((m = /^IMPORTOK (\S+)/.exec(line))) {
+    state.waitingResult && state.waitingResult("ok");
+    state.waitingResult = null;
+    log("✓ 存档已写回设备（" + m[1] + "）", "s");
+    toast("存档导入成功");
+    return true;
+  }
+  if (/^IMPORTBAD/.test(line)) {
+    state.waitingResult && state.waitingResult("bad");
+    state.waitingResult = null;
+    log("设备拒收：ROM CRC / state 大小 / state CRC 有一个对不上", "e");
+    toast("导入被拒：这份存档不是这个 ROM 的", true);
+    return true;
+  }
+  if (/^IMPORTFAIL/.test(line)) {
+    state.waitingResult && state.waitingResult("fail");
+    state.waitingResult = null;
+    log("设备侧写 NVS 失败（与存档内容无关），看串口 ESP_LOGE 那一行", "e");
+    toast("设备没能写进存储，重试一次", true);
+    return true;
+  }
+  if ((m = /^IMPORTTIMEOUT ?(\d*)/.exec(line))) {
+    state.waitingResult && state.waitingResult("timeout");
+    state.waitingResult = null;
+    log("导入超时（设备收到 " + (m[1] || 0) + " B）", "e");
+    toast("导入超时，重试一次", true);
+    return true;
+  }
+
+  /* 游戏数据 */
+  if ((m = /^AGES(.*)$/.exec(line))) {
+    state.ages = {};
+    for (const part of m[1].trim().split(/\s+/)) {
+      const kv = /^(\d+)=(\d+)$/.exec(part);
+      if (kv) state.ages[+kv[1]] = +kv[2];
+    }
+    renderSlots(); renderData();
+    return true;
+  }
+  if ((m = /^GATE (.*)$/.exec(line))) {
+    const kv = {};
+    for (const part of m[1].trim().split(/\s+/)) {
+      const p = part.split("=");
+      if (p.length === 2) kv[p[0]] = p[1];
+    }
+    state.gate = kv;
+    $("gateNote").textContent =
+      `GATE M003=${kv.M003 || "?"} M211=${kv.M211 || "?"} M004=${kv.M004 || "?"} M009=${kv.M009 || "?"}` +
+      ` · live=${kv.live || "?"} allowed=${kv.allowed || "?"}`;
+    $("dataTag").textContent = "live=" + (kv.live || "?");
+    return true;
+  }
+  if ((m = /^STATE (.*)$/.exec(line))) {
+    const kv = {};
+    for (const part of m[1].trim().split(/\s+/)) {
+      const p = part.split("=");
+      if (p.length === 2) kv[p[0]] = p[1];
+    }
+    state.pet = kv;
+    renderPet();
+    return true;
+  }
+  if ((m = /^BATT (-?\d+)/.exec(line))) {
+    const soc = +m[1];
+    $("dBatt").textContent = soc < 0 ? "读不到" : soc + "%";
+    return true;
+  }
+
+  /* SAVEOUT / ROMOUT 的 hex 行 */
+  if (state.saveCollect && /^[0-9a-fA-F]+$/.test(line) && line.length % 2 === 0) {
+    const b = fromHex(line);
+    if (b) { state.saveCollect.chunks.push(b); state.saveCollect.got += b.length; }
+    return true;
+  }
+  if (state.romCollect && /^[0-9a-fA-F]+$/.test(line) && line.length % 2 === 0) {
+    const b = fromHex(line);
+    if (b) { state.romCollect.chunks.push(b); state.romCollect.got += b.length; }
+    return true;
+  }
+  return false;
+}
+
+/* ------------------------------------------------------------- render ---- */
+function renderSlots() {
+  const box = $("slots");
+  box.innerHTML = "";
+  const list = state.romSlots.length ? state.romSlots
+    : Array.from({ length: SLOTS }, (_, i) => ({ slot: i, name: "-", len: 0, crc: 0, valid: false, active: false }));
+  for (let i = 0; i < SLOTS; i++) {
+    const s = list[i] || { slot: i, name: "-", len: 0, crc: 0, valid: false, active: false };
+    const row = document.createElement("div");
+    row.className = "slot" + (s.active ? " active" : "") + (s.valid ? "" : " empty");
+    row.dataset.slot = i;
+    const age = state.ages[i];
+    row.innerHTML = `
+      <div class="idx">${i}</div>
+      <div>
+        <div class="name">${s.valid ? esc(s.name) : "（空）"} ${s.active ? '<span class="badge">当前</span>' : ""}</div>
+        <div class="meta">${s.valid ? `${s.len} B · crc ${s.crc.toString(16).padStart(8, "0")}` : "--"}
+          ${age ? ` · 玩了 ${fmtPlay(age)}` : ""}</div>
+      </div>
+      <div class="acts">
+        <button class="tiny" data-act="boot" ${s.valid ? "" : "disabled"}>启动</button>
+        <button class="tiny" data-act="down" ${s.valid ? "" : "disabled"}>下载</button>
+      </div>`;
+    row.addEventListener("click", (e) => {
+      if (e.target.tagName === "BUTTON") return;
+      selectSlot(i);
+    });
+    row.querySelector('[data-act="boot"]')?.addEventListener("click", (e) => {
+      e.stopPropagation(); selectSlot(i); romBoot();
+    });
+    row.querySelector('[data-act="down"]')?.addEventListener("click", (e) => {
+      e.stopPropagation(); selectSlot(i); romDownload();
+    });
+    box.appendChild(row);
+  }
+  $("romTag").textContent = `当前 ${state.romCur >= 0 ? state.romCur : "—"}`;
+  renderSave();
+  refreshButtons();
+}
+let selected = 0;
+function selectSlot(i) {
+  selected = i;
+  document.querySelectorAll(".slot").forEach((el) => {
+    el.style.outline = +el.dataset.slot === i ? "1.5px solid #6f7c4a" : "none";
+  });
+  $("romSlot").value = String(Math.min(i, SLOTS - 1));
+  renderSave();
+  refreshButtons();
+}
+function renderSave() {
+  const s = state.romSlots[state.romCur];
+  $("svSlot").textContent = state.romCur >= 0 ? state.romCur : "—";
+  $("svRom").textContent = s ? s.name : "—";
+  if (state.saveCollect) $("svSize").textContent = state.saveCollect.len + " B（导出中）";
+  $("saveTag").textContent = "槽 " + (state.romCur >= 0 ? state.romCur : "—");
+  refreshButtons();
+}
+function renderData() {
+  if (state.romCur >= 0 && state.ages[state.romCur] !== undefined) {
+    $("dPlay").textContent = fmtPlay(state.ages[state.romCur]);
+  }
+}
+
+/* STATE 的字段是设备仿真 RAM 的原值（见固件 console_poll 的 STATE 分支）。
+ * 原样展示、不猜量纲：不同代的 hunger/strength 编码并不一样，猜错了比不给更糟。 */
+function renderPet() {
+  const p = state.pet || {};
+  const d = (v) => (v === undefined || v === "" ? "—" : v);
+  const left = Number(p.left);
+  $("dStage").textContent = p.stage
+    ? `游戏内 ${p.stage}`
+      + (p.next && p.next !== "none"
+        ? `（下一阶段 ${p.next}，` + (left < 0 ? "已过" : `还差 ${left} 分钟`) + "）"
+        : "")
+    : "—";
+  $("dMode").textContent = p.mode !== undefined ? `mode ${p.mode} · sub ${p.sub} · slot ${p.slot}` : "—";
+  $("dHunger").textContent = d(p.hunger);
+  $("dStr").textContent = d(p.strength);
+  $("dWeight").textContent = p.weight !== undefined ? `${p.weight}（基础 ${p.basew} · 蛋白 ${p.protein}）` : "—";
+  $("dHurt").textContent = p.injured !== undefined
+    ? (p.injured === "0" ? "健康" : `受伤 ${p.injured}（${d(p.injc)}/${d(p.injh)}）`)
+    : "—";
+  $("dWin").textContent = p.win !== undefined ? `${p.win} 胜 / ${p.bouts} 战` : "—";
+  if (p.age !== undefined) $("dPlay").textContent = fmtPlay(+p.age);
+}
+function refreshButtons() {
+  const on = state.connected && !state.busy;
+  const s = state.romSlots[state.romCur];
+  $("btnConnect").disabled = state.busy;
+  $("btnRefresh").disabled = !on;
+  $("btnBoot").disabled = !on || !state.romSlots[selected]?.valid;
+  $("btnRomDel").disabled = !on || !state.romSlots[selected]?.valid;
+  $("btnRomUp").disabled = !on || !state.romFile;
+  $("btnRomDown").disabled = !on || !state.romSlots[selected]?.valid;
+  $("btnSaveOut").disabled = !on || !s?.valid;
+  $("btnSaveIn").disabled = !on || !s?.valid;
+  $("btnSaveDel").disabled = !on || !s?.valid;
+}
+
+/* ------------------------------------------------------------- ROM flow -- */
+function finishRomRead() {
+  const c = state.romCollect;
+  state.romCollect = null;
+  if (!c) return;
+  busy(false);
+  /* The length comes straight off the wire: bound it before allocating. */
+  if (!(c.len > 0 && c.len <= ROM_MAX)) {
+    toast(`设备报的长度不合理（${c.len} B）`, true);
+    log(`ROMBEGIN 长度越界：${c.len}`, "e");
+    return;
+  }
+  const u8 = new Uint8Array(c.len);
+  let off = 0;
+  for (const ch of c.chunks) { if (off + ch.length > u8.length) break; u8.set(ch, off); off += ch.length; }
+  if (off !== u8.length) { toast("读回来的数据不完整，再试一次", true); log(`读出 ${off}/${c.len} B，不完整`, "e"); return; }
+  if (crc32(u8) !== c.crc) { toast("读回来的内容和设备上的 CRC 对不上", true); return; }
+  download(u8, `tama_${c.name}_slot${c.slot}_${ts()}.bin`);
+  log(`✓ 槽 ${c.slot} 读出 ${u8.length} B，CRC 校验通过`, "s");
+  toast(`已下载 ${c.name}.bin`);
+}
+
+function romUpload() {
+  const f = state.romFile;
+  if (!f) return;
+  const slot = +$("romSlot").value;
+  if (f.length > ROM_MAX) { toast("文件超过 16384 B，不是拓麻歌子的 ROM", true); return; }
+  const crcHex = crc32(f).toString(16).padStart(8, "0");
+  const name = (KNOWN[crcHex]
+    || (state.romFileName.replace(/\.[^.]+$/, "") || "ROM").toUpperCase()).slice(0, 11);
+  busy(true);
+  (async () => {
+    try {
+      log(`上传 ${f.length} B → 槽 ${slot}（${name}，crc ${crcHex}）`, "r");
+      const ready = new Promise((res) => (state.waitRomReady = res));
+      if (!(await send(`ROMIN ${slot} ${f.length} ${crcHex} ${name}`))) return;
+      const got = await Promise.race([ready.then(() => true), sleep(READY_MS).then(() => false)]);
+      if (!got) { toast("设备没接住这次上传：重连一次再传", true); return; }
+
+      const result = new Promise((res) => (state.waitRomResult = res));
+      let chunk = "";
+      for (let i = 0; i < f.length; i += LINE_BYTES) {
+        chunk += toHex(f.subarray(i, Math.min(i + LINE_BYTES, f.length))) + "\n";
+        if (chunk.length >= 512) { await sendRaw(chunk); chunk = ""; }
+      }
+      if (chunk) await sendRaw(chunk);
+      log("→ ROMEND", "r");
+      await send("ROMEND");
+      const done = await Promise.race([result, sleep(RESULT_MS).then(() => null)]);
+      if (done === null) toast("传完了但设备没回话，看日志", true);
+      else if (done === "ok") { toast("ROM 上传成功"); send("ROMINFO"); }
+      else { toast("设备拒收：" + done, true); }
+    } catch (e) {
+      log("上传失败：" + e.message, "e");
+      toast("上传中断，重连后再试", true);
+    } finally { busy(false); }
+  })();
+}
+
+function romDownload() {
+  const slot = selected;
+  if (!state.romSlots[slot]?.valid) return;
+  busy(true);
+  /* Released by finishRomRead() once ROMEND arrives -- 12 KB is ~25 KB of hex,
+   * about 2.2 s at 115200, so the old fixed 600 ms re-enabled the buttons while
+   * the stream was still arriving and allowed a second read to interleave.
+   * The timer below is only a failsafe for a dead link. */
+  setTimeout(() => { if (state.busy) busy(false); }, 8000);
+  (async () => {
+    try { await send(`ROMOUT ${slot}`); }
+    catch (e) { busy(false); log("下载失败：" + e.message, "e"); }
+  })();
+}
+
+function romBoot() {
+  const slot = selected;
+  if (!state.romSlots[slot]?.valid) return;
+  busy(true);
+  (async () => {
+    try {
+      log(`启动槽 ${slot}`, "r");
+      await send(`ROMBOOT ${slot}`);
+      await sleep(900);
+      send("ROMINFO"); send("AGES"); send("GATE");
+      toast(`已切换到槽 ${slot}`);
+    } finally { busy(false); }
+  })();
+}
+
+function romDel() {
+  const slot = selected;
+  const s = state.romSlots[slot];
+  if (!s?.valid) return;
+  if (!confirm(`删除槽 ${slot} 的 ${s.name}？\nROM 数据会被清掉，存档保留。`)) return;
+  busy(true);
+  (async () => {
+    try { await send(`ROMDEL ${slot}`); await sleep(600); send("ROMINFO"); }
+    finally { busy(false); }
+  })();
+}
+
+/* ------------------------------------------------------------ save flow -- */
+function finishSaveExport() {
+  const c = state.saveCollect;
+  state.saveCollect = null;
+  if (!c) return;
+  busy(false);
+  /* Save blob = 20 B header + the core's state (1324 B today).  Anything
+   * outside that range means a garbled SAVEBEGIN line. */
+  if (!(c.len >= 20 && c.len <= 4096)) {
+    toast(`设备报的存档长度不合理（${c.len} B）`, true);
+    log(`SAVEBEGIN 长度越界：${c.len}`, "e");
+    return;
+  }
+  const u8 = new Uint8Array(c.len);
+  let off = 0;
+  for (const ch of c.chunks) { if (off + ch.length > u8.length) break; u8.set(ch, off); off += ch.length; }
+  if (off !== u8.length) { toast("导出不完整，再试一次", true); log(`导出 ${off}/${c.len} B`, "e"); return; }
+
+  /* 存档 blob 自带头：magic "DGG1" + rom_crc + state_size + state_crc + seq */
+  const dv = new DataView(u8.buffer);
+  const magic = dv.getUint32(0, true);
+  const romCrc = dv.getUint32(4, true);
+  const size = dv.getUint32(8, true);
+  const stCrc = dv.getUint32(12, true);
+  const seq = dv.getUint32(16, true);
+  const hdrOk = magic === 0x31474744 && 20 + size === u8.length;
+  const bodyOk = hdrOk && crc32(u8.subarray(20)) === stCrc;
+
+  $("svSize").textContent = `${u8.length} B`;
+  $("svCrc").textContent = stCrc.toString(16).padStart(8, "0") + (bodyOk ? " ✓" : " ✗");
+  log(`✓ 存档导出 ${c.name} ${u8.length} B，state_crc ${stCrc.toString(16).padStart(8, "0")}`
+      + (hdrOk ? "" : "（头字段异常）") + `，seq ${seq}`, bodyOk ? "s" : "w");
+
+  /* The third field is the *state* CRC (what the firmware prints), not the CRC
+   * of the whole blob: SAVEBEGIN P1 <len> <state_crc>.  c.crc came from parsing
+   * that same line and used to be NaN because `+"ec1c2304"` is not a number. */
+  const header = `SAVEBEGIN ${c.name} ${u8.length} ${stCrc.toString(16).padStart(8, "0")}`;
+  const lines = [];
+  for (let i = 0; i < u8.length; i += LINE_BYTES) lines.push(toHex(u8.subarray(i, Math.min(i + LINE_BYTES, u8.length))));
+  downloadText(header + "\n" + lines.join("\n") + "\nSAVEEND\n",
+    `tama_save_${c.name}_slot${state.romCur}_${ts()}.sav`);
+  toast(`已导出 ${c.name} 的存档（${u8.length} B）`);
+}
+
+function saveExport() {
+  busy(true);
+  /* finishSaveExport() releases; 8 s failsafe only. */
+  setTimeout(() => { if (state.busy) busy(false); }, 8000);
+  (async () => {
+    try { await send("SAVEOUT"); }
+    catch (e) { busy(false); log("导出失败：" + e.message, "e"); }
+  })();
+}
+
+async function saveImportFromFile(file) {
+  if (!file) return;
+  const text = await file.text();
+  /* 兼容两种：带 SAVEBEGIN/SAVEEND 的原文，或整篇纯 hex */
+  let hex = "";
+  let header = null;
+  const lines = text.split(/\r?\n/);
+  let started = false;
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (!line) continue;
+    if (/^SAVEBEGIN/i.test(line)) { header = line; started = true; continue; }
+    if (/^SAVEEND/i.test(line)) break;
+    if (/^[0-9a-fA-F]+$/.test(line) && line.length % 2 === 0) hex += line;
+  }
+  if (!hex) { toast("这个文件里没有存档数据", true); return; }
+  const bytes = fromHex(hex);
+  if (!bytes || !bytes.length) { toast("存档数据解析失败", true); return; }
+
+  busy(true);
+  try {
+    const ready = new Promise((res) => (state.waitingReady = res));
+    if (!(await send("SAVEIN"))) return;
+    const got = await Promise.race([ready.then(() => true), sleep(READY_MS).then(() => false)]);
+    if (!got) { toast("设备没进接收模式：重连一次再导入", true); return; }
+
+    const result = new Promise((res) => (state.waitingResult = res));
+    const name = header ? header.split(/\s+/)[1] : (state.romSlots[state.romCur]?.name || "P1");
+    log(`→ ${header || "SAVEBEGIN " + name + " " + bytes.length}`, "r");
+    /* 头行沿用文件里的原文（保留 state_crc 字段），没有就按长度补一条 */
+    await sendRaw((header || `SAVEBEGIN ${name} ${bytes.length}`) + "\n");
+    /* 64 B 硬件 FIFO，固件侧没有软件环形缓冲：fgetc 只在 stdio refill 时才排空。
+     * 一口气灌完会把 SAVEBEGIN 首行挤掉，设备落到 IMPORTTIMEOUT 却不知道原因。
+     * 每行给 12 ms，41 行约半秒，慢但不会丢头。 */
+    await sleep(30);
+    const total = Math.ceil(bytes.length / LINE_BYTES);
+    for (let i = 0, n = 1; i < bytes.length; i += LINE_BYTES, n++) {
+      await sendRaw(toHex(bytes.subarray(i, Math.min(i + LINE_BYTES, bytes.length))) + "\n");
+      if (n % 10 === 0) log(`  … ${n}/${total} 行`, "r");
+      await sleep(12);
+    }
+    log("→ SAVEEND（等设备校验）", "r");
+    await sendRaw("SAVEEND\n");
+    const done = await Promise.race([result, sleep(RESULT_MS).then(() => null)]);
+    if (done === null) toast("传完但设备没确认，重导入一次", true);
+    else if (done !== "ok") log("导入结果：" + done, "e");
+  } catch (e) {
+    log("导入失败：" + e.message, "e");
+    toast("导入中断，重连后再试", true);
+  } finally { busy(false); }
+}
+
+function saveDel() {
+  const slot = state.romCur;
+  if (slot < 0) return;
+  if (!confirm(`删除槽 ${slot} 的存档？宠物会变回一只新蛋。`)) return;
+  busy(true);
+  (async () => {
+    try { await send(`SAVEDEL ${slot}`); await sleep(600); send("ROMINFO"); send("AGES"); }
+    finally { busy(false); }
+  })();
+}
+
+/* ------------------------------------------------------------------- UI -- */
+$("btnConnect").addEventListener("click", () => {
+  if (state.connected) disconnect(); else connect();
+});
+$("btnRefresh").addEventListener("click", () => {
+  send("ROMINFO"); send("AGES"); send("STATE"); send("GATE"); send("BATT");
+});
+$("btnBoot").addEventListener("click", romBoot);
+$("btnRomDel").addEventListener("click", romDel);
+$("btnRomDown").addEventListener("click", romDownload);
+$("btnRomUp").addEventListener("click", romUpload);
+$("btnSaveOut").addEventListener("click", saveExport);
+$("btnSaveDel").addEventListener("click", saveDel);
+$("btnClearLog").addEventListener("click", () => { $("log").innerHTML = ""; });
+
+const romDrop = $("romDrop");
+const romInput = document.createElement("input");
+romInput.type = "file";
+romInput.accept = ".bin,application/octet-stream";
+romInput.style.display = "none";
+document.body.appendChild(romInput);
+
+romDrop.addEventListener("click", () => romInput.click());
+romInput.addEventListener("change", () => takeRomFile(romInput.files[0]));
+["dragenter", "dragover"].forEach((ev) => romDrop.addEventListener(ev, (e) => {
+  e.preventDefault(); romDrop.classList.add("hot");
+}));
+["dragleave", "drop"].forEach((ev) => romDrop.addEventListener(ev, (e) => {
+  e.preventDefault(); romDrop.classList.remove("hot");
+}));
+romDrop.addEventListener("drop", (e) => takeRomFile(e.dataTransfer.files[0]));
+
+async function takeRomFile(file) {
+  if (!file) return;
+  const buf = new Uint8Array(await file.arrayBuffer());
+  state.romFile = buf;
+  state.romFileName = file.name;
+  const crcHex = crc32(buf).toString(16).padStart(8, "0");
+  const guess = KNOWN[crcHex] || (buf.length === 16384 ? "16 KiB ROM" : buf.length === 12288 ? "12 KiB ROM" : "未知");
+  $("romFileNote").innerHTML =
+    `<span class="mono">${esc(file.name)}</span> · ${buf.length} B · crc <span class="mono">${crcHex}</span>`
+    + ` · 识别为 <b>${esc(guess)}</b>`;
+  log(`选中文件 ${file.name}（${buf.length} B）`, "i");
+  refreshButtons();
+}
+
+const saveInput = document.createElement("input");
+saveInput.type = "file";
+saveInput.accept = ".sav,.hex,.txt,application/octet-stream";
+saveInput.style.display = "none";
+document.body.appendChild(saveInput);
+$("btnSaveIn").addEventListener("click", () => saveInput.click());
+saveInput.addEventListener("change", () => saveImportFromFile(saveInput.files[0]));
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "r" && (e.ctrlKey || e.metaKey)) return;
+});
+
+/* -------------------------------------------------------------- selftest -- */
+/* 纯逻辑自检（不需要串口）：?selftest=1 时跑，结果写进 #selftest，
+ * 供 headless 浏览器 --dump-dom 抓取。 */
+function selftest() {
+  const out = [];
+  const ok = (name, cond, extra) => out.push(`${cond ? "PASS" : "FAIL"} ${name}${extra ? " " + extra : ""}`);
+
+  /* 槽位数必须跟上固件的 DG_ROM_SLOTS（V1.1.0 起 8）。这条断言存在的理由：
+   * 写死 4 的时候网页一声不响只画 4 行，4 号以后的槽连上传下拉都选不到。 */
+  ok("slot count matches firmware", SLOTS === 8, `SLOTS=${SLOTS}`);
+
+  const a = new Uint8Array([0x44, 0x47, 0x47, 0x31, 0, 1, 2, 3]);
+  ok("crc32 known vector", crc32(new TextEncoder().encode("123456789")) === 0xCBF43926);
+  ok("crc32 roundtrip len", crc32(a) === crc32(fromHex(toHex(a))));
+  ok("hex roundtrip", toHex(fromHex("44474731")) === "44474731");
+  ok("hex odd rejected", fromHex("abc") === null);
+
+  /* SAVEBEGIN 行解析（含/不含 state_crc） */
+  const re = /^SAVEBEGIN (\S+) (\d+)(?: ([0-9a-fA-F]{8}))?/;
+  const m1 = re.exec("SAVEBEGIN P1 1324 ec1c2304");
+  ok("savebegin with crc", m1 && m1[1] === "P1" && m1[2] === "1324" && m1[3] === "ec1c2304");
+  const m2 = re.exec("SAVEBEGIN ANGEL 1324");
+  ok("savebegin legacy", m2 && m2[3] === undefined);
+
+  /* save blob 头解析：magic + rom_crc + state_size + state_crc + seq */
+  const blob = new Uint8Array(20 + 4);
+  const dv = new DataView(blob.buffer);
+  dv.setUint32(0, 0x31474744, true);
+  dv.setUint32(4, 0x5c864cb1, true);
+  dv.setUint32(8, 4, true);
+  blob.set([1, 2, 3, 4], 20);
+  dv.setUint32(12, crc32(blob.subarray(20)), true);
+  dv.setUint32(16, 7, true);
+  ok("blob magic", dv.getUint32(0, true) === 0x31474744);
+  ok("blob size check", 20 + dv.getUint32(8, true) === blob.length);
+  ok("blob state crc", crc32(blob.subarray(20)) === dv.getUint32(12, true));
+
+  /* ROMSLOT / GATE 行解析 */
+  const rs = /^ROMSLOT (\d+) (\S+) (\d+) ([0-9a-fA-F]{8}) (\S+)/.exec("ROMSLOT 1 P2 12288 9f97539e ACTIVE");
+  ok("romslot parse", rs && rs[1] === "1" && rs[2] === "P2" && rs[5] === "ACTIVE");
+  const g = /^GATE (.*)$/.exec("GATE screen=0 live=1 allowed=1 slot=-1 M003=0 M211=2 M004=F M009=0");
+  const kv = {};
+  g[1].trim().split(/\s+/).forEach((p) => { const [k, v] = p.split("="); kv[k] = v; });
+  ok("gate parse", kv.M211 === "2" && kv.live === "1");
+
+  /* 导入文本解析：带标记 / 纯 hex */
+  const parseImport = (text) => {
+    let hex = "", header = null, started = false;
+    for (const raw of text.split(/\r?\n/)) {
+      const line = raw.trim();
+      if (!line) continue;
+      if (/^SAVEBEGIN/i.test(line)) { header = line; started = true; continue; }
+      if (/^SAVEEND/i.test(line)) break;
+      if (/^[0-9a-fA-F]+$/.test(line) && line.length % 2 === 0) hex += line;
+    }
+    return { hex, header, started };
+  };
+  const t1 = parseImport("SAVEBEGIN P1 4 ffffffff\n01020304\nSAVEEND\n");
+  ok("import marked", t1.header === "SAVEBEGIN P1 4 ffffffff" && t1.hex === "01020304");
+  const t2 = parseImport("01020304\n0506\n");
+  ok("import bare hex", t2.header === null && t2.hex === "010203040506");
+
+  $("selftest").textContent = out.join("\n");
+  const fails = out.filter((l) => l.startsWith("FAIL")).length;
+  document.title = (fails ? `SELFTEST-FAIL(${fails})` : "SELFTEST-PASS") + " · TAMA STUDIO";
+  return fails;
+}
+if (/[?&]selftest=1/.test(location.search)) {
+  $("selftest").classList.add("on");   /* 显式打开时才占版面 */
+  selftest();
+}
+
+/* 首屏 */
+renderSlots();
+selectSlot(0);
+refreshButtons();
+</script>
+</body>
+</html>

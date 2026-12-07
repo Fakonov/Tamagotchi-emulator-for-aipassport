@@ -1,0 +1,38 @@
+﻿# 构建产物
+build/
+build_*.log
+firmware/**/build/
+firmware/**/managed_components/
+
+# Python
+__pycache__/
+*.pyc
+
+# ESP-IDF 本地配置（sdkconfig.defaults 才是权威）
+sdkconfig
+sdkconfig.old
+
+# ROM：版权物，绝不进版本库
+main/private_rom/
+firmware/**/main/roms/*.bin
+firmware/**/*-full*.bin
+firmware/**/*with-roms*.bin
+
+# 真机截图与 UI 迭代产物（可由 tools/tama_shot.ps1 + gen_*.py 重建）
+docs/shots/
+docs/ui-*/
+*.565
+
+# 串口日志
+*.log
+
+# 真机整片备份（8 MB，别进库）
+docs/backup/
+
+# 本机内容
+.env
+*.local.md
+
+# 公开仓库：ROM 只留说明，任何镜像都不进库
+roms/*.bin
+roms/*.BIN
