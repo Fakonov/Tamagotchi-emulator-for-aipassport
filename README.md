@@ -1,4 +1,4 @@
-﻿# Tamagotchi on AI Passport
+# Tamagotchi on AI Passport
 
 <p align="center">
   <img src="docs/images/glass-pet.png" width="260" alt="真机玻璃：P2 在养">
@@ -6,6 +6,12 @@
   <img src="docs/images/glass-settings.png" width="260" alt="设置面板">
 </p>
 <p align="center"><sub>画面全部来自真机截图：玻璃、点阵、图标都是固件真实输出，不是效果图</sub></p>
+
+> **本仓库不包含任何游戏 ROM 文件。**
+> Tamagotchi / 拓麻歌子 是 Bandai 的注册商标。这里没有原机固件镜像、没有带 ROM 的整片镜像、
+> 没有说明书扫描件；ROM 在固件里走独立的 `roms` 数据分区，刷完显示 `NO ROM` 是正常的，
+> 用你自己合法持有的镜像通过网页工具或控制台 `ROMIN` 传进去。
+> 说明见 [`roms/README.md`](roms/README.md)，素材边界见 [`THIRD-PARTY.md`](THIRD-PARTY.md)。
 
 把 Bandai 拓麻歌子系列（1997–2008，Epson E0C6200 核心）的**原版固件**跑在
 **FoloToy AI Passport**（ESP32-C3，320×240 横屏，三个按键）上。
@@ -90,9 +96,10 @@ esptool --chip esp32c3 -p COM5 -b 921600 write_flash 0x10000 build/FoloToy-AI-Pa
 esptool --chip esp32c3 -p COM5 -b 921600 write_flash 0x0 <release>/FoloToy-AI-Passport-full.bin
 ```
 
-### 3. 传 ROM
+### 3. 传 ROM（ROM 不在本仓库）
 
-刷完开机屏幕显示 `NO ROM`。用电脑打开 `tools/tama_studio.html`，连上串口，
+**固件不含任何游戏 ROM**：ROM 是 Bandai 的作品，本仓库与发布用的整片镜像都不带。
+刷完开机屏幕显示 `NO ROM` 是正常的。用电脑打开 `tools/tama_studio.html`，连上串口，
 选槽位、填机型名、把自备的 ROM 镜像传进去。也可以走控制台命令 `ROMIN`。
 
 ROM 的获取不在本项目范围内 —— 手上有真机的话，从原机读出来是唯一干净的做法。
@@ -102,7 +109,8 @@ ROM 的获取不在本项目范围内 —— 手上有真机的话，从原机�
 | 文件 | 内容 |
 |---|---|
 | [`docs/HANDOFF.md`](docs/HANDOFF.md) | 交接单：架构七层、按键语义、控制台命令全表、串口坑位清单 |
-| [`docs/HANDOVER-2026-12-04-V1.2.6.md`](docs/HANDOVER-2026-12-04-V1.2.6.md) | 最新收口：响应性修复（存档离循环、A 键跟手）与八台实测 |
+| [`docs/HANDOVER-2026-12-04-V1.1.4.md`](docs/HANDOVER-2026-12-04-V1.1.4.md) | 响应性修复：存档离循环、A 键跟手 |
+| [`docs/AUDIT-2026-12-07-PERF-POWER-INPUT.md`](docs/AUDIT-2026-12-07-PERF-POWER-INPUT.md) | 2026-12-07 审计：效率 / 续航 / 冗余 / 按键逐游戏排查 |
 | [`docs/HANDOVER-2026-12-04-V1.1.3.md`](docs/HANDOVER-2026-12-04-V1.1.3.md) | 上一轮收口：digimon 对照排查与三项加固 |
 | [`docs/TAMA-CROSSCHECK.md`](docs/TAMA-CROSSCHECK.md) | 与姊妹项目 digimon-passport 的逐条缺陷对照（101 条判定） |
 | [`docs/DIGIMON-BUG-HISTORY.md`](docs/DIGIMON-BUG-HISTORY.md) | 姊妹项目踩过的 101 个坑，按主题分类 |
@@ -118,12 +126,16 @@ ROM 的获取不在本项目范围内 —— 手上有真机的话，从原机�
 - **Angel 没有「蛋」画面**。它的开机流程是设完时间直接进出生等待，等几分钟才孵出来。
 - 点阵区中间那条淡横线是外壳印刷的分界线，皮肤素材本身带的，不是渲染接缝。
 
-## 致谢
+## 许可与致谢
 
-- [BrickEmuPy](https://github.com/azya52/BrickEmuPy) —— E0C6200 参考实现，本项目的 C 核心是它的移植
-- [FoloToy AI Passport](https://github.com/FoloToy) —— 硬件抽象层与应用骨架
-- [MAME](https://github.com/mamedev/mame) —— `hh_e0c6200.cpp` 仅作行为参考
+代码以 MIT 分发（见 `LICENSE`）。核心是 [BrickEmuPy](https://github.com/azya52/BrickEmuPy)（CC0-1.0）的
+C99 移植；BSP 来自 [FoloToy AI Passport](https://github.com/FoloToy)（MIT）；
+[MAME](https://github.com/mamedev/mame) 的 `hh_e0c6200.cpp` 仅作行为参考。
 
+**游戏 ROM 不属于本项目**：原机固件镜像、说明书扫描件、拓麻歌子形象均不随本仓库与发布包分发，
+版权归各自权利人。需要时请使用你自己合法持有的镜像（见 [`roms/README.md`](roms/README.md)）。
 详见 [`THIRD-PARTY.md`](THIRD-PARTY.md)。
+
+本项目与 Bandai、FoloToy 均无隶属关系，也不提供、不托管、不分发任何原机固件。
 
 
